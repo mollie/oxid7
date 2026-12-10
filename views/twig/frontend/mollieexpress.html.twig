@@ -1,0 +1,21 @@
+{% if oViewConf.mollieCanShowExpressButtons(_mollie_source, _mollie_amount) %}
+    {{ script({ include: oViewConf.mollieGetModuleFileUrl('js/mollie-express.js'), dynamic: __oxid_include_dynamic }) }}
+    {# style() does not work here: the buttons are included with include_dynamic after the styles of the page head were rendered #}
+    <link rel="stylesheet" href="{{ oViewConf.mollieGetModuleFileUrl('css/mollie.css') }}">
+
+    <div class="mollie-express mollie-express-{{ _mollie_source }}"
+         data-mollie-express="{{ _mollie_source }}"
+         data-shop-url="{{ oViewConf.mollieGetShopUrl() }}"
+         data-stoken="{{ oViewConf.getSessionChallengeToken() }}"
+         data-error-message="{{ translate({ ident: "MOLLIE_ERROR_SOMETHING_WENT_WRONG" })|e('html_attr') }}"
+         data-selection-changed-message="{{ translate({ ident: "MOLLIE_EXPRESS_SELECTION_CHANGED" })|e('html_attr') }}"
+         style="display: none;">
+        <div class="mollie-express-buttons" id="mollieExpress{{ _mollie_position }}"></div>
+        <div class="mollie-express-error alert alert-danger" style="display: none;"></div>
+        {% set sMollieExpressTermsHint = oViewConf.mollieGetExpressTermsHint() %}
+        {% if sMollieExpressTermsHint %}
+            <div class="mollie-express-hint">{{ sMollieExpressTermsHint|raw }}</div>
+        {% endif %}
+    </div>
+    {{ script({ add: "if (typeof mollieExpressInit === 'function') { mollieExpressInit(); }", dynamic: __oxid_include_dynamic }) }}
+{% endif %}

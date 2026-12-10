@@ -114,6 +114,24 @@
                 {% include "inputhelp.html.twig" with {'sHelpId': help_id("MOLLIE_SHOW_WHEN_NOT_AVAILABLE_HELP"), 'sHelpText': help_text("MOLLIE_SHOW_WHEN_NOT_AVAILABLE_HELP")} %}
             </td>
         </tr>
+        {% if paymentModel.getExpressWallet() is not same as(false) %}
+            <tr>
+                <td class="edittext" width="70">
+                    {{ translate({ ident: "MOLLIE_EXPRESS_BUTTON" }) }}
+                </td>
+                <td class="edittext">
+                    <input type="hidden" name="mollie[express_button]" value="0">
+                    <input class="edittext" type="checkbox" name="mollie[express_button]" value="1" {% if paymentModel.getConfigParam('express_button') == 1 %}checked{% endif %} {{ readonly }}>
+                    {% include "inputhelp.html.twig" with {'sHelpId': help_id("MOLLIE_EXPRESS_BUTTON_HELP"), 'sHelpText': help_text("MOLLIE_EXPRESS_BUTTON_HELP")} %}
+                    {% if paymentModel.isExpressOnly() %}
+                        <br>{{ translate({ ident: "MOLLIE_EXPRESS_ONLY_HINT" }) }}
+                    {% endif %}
+                    {% if paymentModel.getExpressWallet() == 'applepay' %}
+                        <br>{{ translate({ ident: "MOLLIE_EXPRESS_APPLEPAY_DOMAIN_HINT" }) }}
+                    {% endif %}
+                </td>
+            </tr>
+        {% endif %}
         {% if paymentModel.getCustomConfigTemplate() is not empty %}
             {% include paymentModel.getCustomConfigTemplate() %}
         {% endif %}
