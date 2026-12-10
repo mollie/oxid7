@@ -1,6 +1,6 @@
 {% extends "page/details/inc/productmain.html.twig" %}
 
-{% block details_productmain_tobasket %}
+{% block details_productmain_productlinksselector %}
     {{ parent() }}
     {% if blCanBuy and not oDetailsProduct.isNotBuyable() %}
         {% hasrights { ident: "TOBASKET" } %}

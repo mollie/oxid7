@@ -12,6 +12,9 @@
 
     var MOLLIE_JS_URL = 'https://js.mollie.com/v2/mollie.js';
     var WALLETS = ['applepay', 'googlepay', 'paypal'];
+    var STACKED_BUTTONS_MAX_WIDTH = 361; // Mollie shows the buttons side by side when they can be wider
+    var BUTTON_SPACE = 4; // space Mollie leaves around the buttons in its iframe
+    var MAX_BUTTON_SCALE = 1.1; // the buttons (48px) get higher when they are scaled up
     var SUBMIT_BLOCKS_REFRESH_MS = 5 * 60 * 1000;
     var DETAILS_CHANGE_DELAY_MS = 600;
 
@@ -20,7 +23,7 @@
 
     /**
      * Mollie shows the wallet dialog (i.e. the QR code of Apple Pay) by switching the iframe of the buttons to
-     * position: fixed. The buttons are scaled down with a transform in mollie.css, but a transformed element is the
+     * position: fixed. The buttons may be scaled up with a transform (see fitButtons), but a transformed element is the
      * frame of fixed elements in it, so the dialog would only cover a scaled area next to the buttons.
      * The container gets a class while the iframe is fixed, the scaling is removed for this time.
      *
@@ -45,6 +48,55 @@
         };
         new MutationObserver(update).observe(iframe, {attributes: true, attributeFilter: ['class', 'style']});
         update();
+    }
+
+    /**
+     * Shows the buttons with the width of the container, like the buttons of the theme
+     * Mollie shows the buttons below each other only up to a width of 361px. In a slightly wider container (i.e. the
+     * basket summary and the product details of the Apex theme on the desktop) the iframe keeps this width and is
+     * scaled up. In a wider container (i.e. on a phone) the buttons are shown side by side instead, scaling them up
+     * would make them too high. The scaling does not change the layout, so the space below is added as margin.
+     *
+     * @param {HTMLElement} container
+     * @param {HTMLElement} target element the component is mounted into
+     */
+    function fitButtons(container, target) {
+        var iframe = target.querySelector('iframe');
+        if (iframe === null) {
+            return;
+        }
+
+        var width = container.clientWidth;
+        var scale = 1;
+        if (width > STACKED_BUTTONS_MAX_WIDTH && width <= STACKED_BUTTONS_MAX_WIDTH * MAX_BUTTON_SCALE) {
+            scale = width / STACKED_BUTTONS_MAX_WIDTH;
+            width = STACKED_BUTTONS_MAX_WIDTH;
+        }
+        target.style.width = (width + 2 * BUTTON_SPACE) + 'px';
+        target.style.marginLeft = (-BUTTON_SPACE * scale) + 'px';
+        target.style.marginTop = (-BUTTON_SPACE * scale) + 'px';
+        target.style.transform = scale === 1 ? '' : 'scale(' + scale + ')';
+        target.style.marginBottom = (iframe.offsetHeight * (scale - 1) - BUTTON_SPACE * scale) + 'px';
+    }
+
+    /**
+     * Adapts the buttons to the container when the width of the page or the height of the iframe changes
+     *
+     * @param {HTMLElement} container
+     * @param {HTMLElement} target element the component is mounted into
+     */
+    function watchSize(container, target) {
+        fitButtons(container, target);
+
+        var iframe = target.querySelector('iframe');
+        if (iframe === null || typeof ResizeObserver === 'undefined') {
+            return;
+        }
+        var observer = new ResizeObserver(function () {
+            fitButtons(container, target);
+        });
+        observer.observe(container);
+        observer.observe(iframe);
     }
 
     /**
@@ -218,7 +270,6 @@
         this.checkout.on('submit', this.submitHandler);
 
         this.containers.forEach(function (container) {
-            container.setAttribute('data-wallets', String(response.wallets.length)); // the width of the buttons depends on their number
             var target = container.querySelector('.mollie-express-buttons');
             target.innerHTML = '';
             try {
@@ -227,6 +278,7 @@
                 Promise.resolve(component.mount('#' + target.id))
                     .then(function () {
                         container.style.display = '';
+                        watchSize(container, target);
                         watchFullScreen(container, target, function () {
                             self.onDialogClosed();
                         });
