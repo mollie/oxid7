@@ -14,6 +14,11 @@ use OxidEsales\EshopCommunity\Internal\Framework\Module\Configuration\Bridge\Mod
 class Payment
 {
     /**
+     * Wallets that Mollie only lists as activated method when they are requested explicitly (includeWallets)
+     */
+    const MOLLIE_WALLETS = 'applepay,googlepay';
+
+    /**
      * @var Payment
      */
     protected static $oInstance = null;
@@ -52,6 +57,7 @@ class Payment
         'molliepaypal'          => array('title' => 'PayPal',              'model' => \Mollie\Payment\Application\Model\Payment\PayPal::class),
         'molliepaysafecard'     => array('title' => 'Paysafecard',         'model' => \Mollie\Payment\Application\Model\Payment\Paysafecard::class),
         'mollieapplepay'        => array('title' => 'Apple Pay',           'model' => \Mollie\Payment\Application\Model\Payment\ApplePay::class),
+        'molliegooglepay'       => array('title' => 'Google Pay',          'model' => \Mollie\Payment\Application\Model\Payment\GooglePay::class),
         'mollieprzelewy24'      => array('title' => 'Przelewy24',          'model' => \Mollie\Payment\Application\Model\Payment\Przelewy24::class),
         'molliemybank'          => array('title' => 'MyBank',              'model' => \Mollie\Payment\Application\Model\Payment\MyBank::class),
         'molliein3'             => array('title' => 'in3',                 'model' => \Mollie\Payment\Application\Model\Payment\In3::class),
@@ -67,6 +73,8 @@ class Payment
         'molliewero'            => array('title' => 'Wero',                'model' => \Mollie\Payment\Application\Model\Payment\Wero::class),
         'molliemobilepay'       => array('title' => 'MobilePay',           'model' => \Mollie\Payment\Application\Model\Payment\MobilePay::class),
         'mollievipps'           => array('title' => 'Vipps',               'model' => \Mollie\Payment\Application\Model\Payment\Vipps::class),
+        // Legacy: only for existing orders of the old PayPal Express branch, see Model\Payment\PayPalExpress
+        'molliepaypalexpress'   => array('title' => 'PayPal Express',      'model' => \Mollie\Payment\Application\Model\Payment\PayPalExpress::class),
     );
 
     /**
@@ -242,7 +250,7 @@ class Payment
             $sCacheKey = 'none';
         }
         if (empty($this->aPaymentInfo[$sCacheKey])) {
-            $aParams = ['resource' => 'orders', 'includeWallets' => 'applepay'];
+            $aParams = ['resource' => 'orders', 'includeWallets' => self::MOLLIE_WALLETS];
             if ($dAmount !== false && $sCurrency !== false) {
                 $aParams['amount[value]'] = Api::getInstance()->formatPrice($dAmount);
                 $aParams['amount[currency]'] = $sCurrency;
@@ -279,7 +287,7 @@ class Payment
     {
         try {
             $sMode = stripos($sTokenConfVar, 'live') !== false ? 'live' : 'test';
-            $aMollieInfo = $this->loadMollieApi($sMode)->methods->all(['resource' => 'orders', 'includeWallets' => 'applepay']);
+            $aMollieInfo = $this->loadMollieApi($sMode)->methods->all(['resource' => 'orders', 'includeWallets' => self::MOLLIE_WALLETS]);
             if (empty($aMollieInfo)) {
                 return false;
             }

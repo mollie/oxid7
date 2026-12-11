@@ -28,117 +28,6 @@
     width: 80px!important;
 }
 
-#mollieApplePayButtonDetails.apple-pay-button-with-text {
-    width: 100%;
-    margin-bottom: 10px;
-}
-
-#mollieApplePayButtonBasketTop, #mollieApplePayButtonBasketBottom {
-    width: 100%;
-    margin-top: 0.625rem;
-}
-
-#mollieApplePayButtonBasketTop.apple-pay-button-with-text, #mollieApplePayButtonBasketBottom.apple-pay-button-with-text {
-    height: 34px;
-}
-
-.apple-pay-button-with-text {
-    display: none;
-    cursor: pointer;
-}
-
-.apple-pay-button-with-text.active {
-    display: block;
-}
-
-@media (max-width:768px) {
-    #mollieApplePayButtonDetails.apple-pay-button-with-text {
-        width: 100%;
-    }
-
-    #mollieApplePayButtonBasketTop.apple-pay-button-with-text, #mollieApplePayButtonBasketBottom.apple-pay-button-with-text {
-        width: 100%;
-        margin-right: 0px;
-        margin-top: 5px;
-    }
-}
-
-@supports (-webkit-appearance: -apple-pay-button) {
-    .apple-pay-button-with-text {
-        display: inline-block;
-        -webkit-appearance: -apple-pay-button;
-        -apple-pay-button-type: buy;
-    }
-    .apple-pay-button-with-text > * {
-        display: none;
-    }
-    .apple-pay-button-black-with-text {
-        -apple-pay-button-style: black;
-    }
-    .apple-pay-button-white-with-text {
-        -apple-pay-button-style: white;
-    }
-    .apple-pay-button-white-with-line-with-text {
-        -apple-pay-button-style: white-outline;
-    }
-}
-
-@supports not (-webkit-appearance: -apple-pay-button) {
-    .apple-pay-button-with-text {
-        --apple-pay-scale: 1; /* (height / 32) */
-        display: inline-flex;
-        justify-content: center;
-        font-size: 12px;
-        border-radius: 5px;
-        padding: 0px;
-        box-sizing: border-box;
-        min-width: 200px;
-        min-height: 32px;
-        max-height: 64px;
-    }
-    .apple-pay-button-black-with-text {
-        background-color: black;
-        color: white;
-    }
-    .apple-pay-button-white-with-text {
-        background-color: white;
-        color: black;
-    }
-    .apple-pay-button-white-with-line-with-text {
-        background-color: white;
-        color: black;
-        border: .5px solid black;
-    }
-    .apple-pay-button-with-text.apple-pay-button-black-with-text > .logo {
-        background-image: -webkit-named-image(apple-pay-logo-white);
-        background-color: black;
-    }
-    .apple-pay-button-with-text.apple-pay-button-white-with-text > .logo {
-        background-image: -webkit-named-image(apple-pay-logo-black);
-        background-color: white;
-    }
-    .apple-pay-button-with-text.apple-pay-button-white-with-line-with-text > .logo {
-        background-image: -webkit-named-image(apple-pay-logo-black);
-        background-color: white;
-    }
-    .apple-pay-button-with-text > .text {
-        font-family: -apple-system;
-        font-size: calc(1em * var(--apple-pay-scale));
-        font-weight: 300;
-        align-self: center;
-        margin-right: calc(2px * var(--apple-pay-scale));
-    }
-    .apple-pay-button-with-text > .logo {
-        width: calc(35px * var(--scale));
-        height: 100%;
-        background-size: 100% 60%;
-        background-repeat: no-repeat;
-        background-position: 0 50%;
-        margin-left: calc(2px * var(--apple-pay-scale));
-        border: none;
-    }
-}
-
 .mollieAltLogo .mollieAltLogoLabel {
     width: 250px;
     float: left;
@@ -186,4 +75,29 @@
 
 .mollie-switch-currency .dropdown-toggle::after {
     display: none;
+}
+
+.mollie-express {
+    margin-top: 10px;
+}
+
+/* The width and the scaling of the buttons are set in mollie-express.js */
+.mollie-express-buttons {
+    transform-origin: 0 0;
+}
+
+/* While Mollie shows the wallet dialog the iframe is fixed and has to cover the whole window, see mollie-express.js */
+.mollie-express.mollie-express-fullscreen .mollie-express-buttons {
+    transform: none !important;
+}
+
+.mollie-express-error {
+    margin: 10px 0 0 0;
+    padding: 8px 10px;
+}
+
+.mollie-express-hint {
+    margin-top: 8px;
+    font-size: 0.85em;
+    line-height: 1.4;
 }
