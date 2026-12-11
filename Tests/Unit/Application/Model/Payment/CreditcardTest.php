@@ -14,10 +14,17 @@ use OxidEsales\Eshop\Core\Field;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\Request;
 use OxidEsales\Eshop\Core\UtilsObject;
-use OxidEsales\TestingLibrary\UnitTestCase;
+use Mollie\Payment\Tests\Unit\ConfigUnitTestCase;
 
-class CreditcardTest extends UnitTestCase
+class CreditcardTest extends ConfigUnitTestCase
 {
+    protected function tearDown(): void
+    {
+        Payment::destroyInstance(); // the module setting mock is set in the helper singleton
+
+        parent::tearDown();
+    }
+
     public function testGetProfileId()
     {
         $expected = "test";
@@ -53,10 +60,7 @@ class CreditcardTest extends UnitTestCase
     {
         $expected = "test";
 
-        $oConfig = $this->getMockBuilder(Config::class)->disableOriginalConstructor()->getMock();
-        $oConfig->method('getShopConfVar')->willReturn($expected);
-
-        Registry::set(Config::class, $oConfig);
+        $this->initModuleSettingMock($expected); // the mode is a module setting, independent of the mode of the shop
 
         $oPayment = new \Mollie\Payment\Application\Model\Payment\Creditcard();
         $result = $oPayment->getMollieMode();
