@@ -57,4 +57,9 @@ class Wero extends Base
      * @var bool
      */
     protected $blIsOpenStatusOnReturnAllowed = true;
+
+    /**
+     * @var bool
+     */
+    protected $blIsStatusRecheckOnReturnNeeded = true;
 }
