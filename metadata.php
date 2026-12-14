@@ -147,6 +147,8 @@ ni costes de configuración. Solo va a pagar por las transacciones exitosas. Y s
         ['group' => 'MOLLIE_CRONJOBS',          'name' => 'sMollieCronExpressSessionCleanupActive', 'type' => 'bool',   'value' => '1',         'position' => 115],
         ['group' => 'MOLLIE_CRONJOBS',          'name' => 'sMollieCronSecureKey',               'type' => 'str',        'value' => '',          'position' => 120],
         ['group' => 'MOLLIE_EXPRESS',           'name' => 'blMollieExpressOnBasket',            'type' => 'bool',       'value' => '1',         'position' => 250],
+        ['group' => 'MOLLIE_EXPRESS',           'name' => 'blMollieExpressOnMiniBasket',        'type' => 'bool',       'value' => '1',         'position' => 252],
+        ['group' => 'MOLLIE_EXPRESS',           'name' => 'blMollieExpressOnLogin',             'type' => 'bool',       'value' => '1',         'position' => 254],
         ['group' => 'MOLLIE_EXPRESS',           'name' => 'blMollieExpressOnDetails',           'type' => 'bool',       'value' => '1',         'position' => 260],
         ['group' => 'MOLLIE_EXPRESS',           'name' => 'blMollieExpressShowTermsHint',       'type' => 'bool',       'value' => '1',         'position' => 270],
         ['group' => 'MOLLIE_PAYPAL',            'name' => 'blMolliePaypalVaultIsActive',        'type' => 'bool',       'value' => '0',         'position' => 300],

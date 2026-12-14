@@ -1,8 +1,17 @@
 {% extends "page/checkout/inc/summary_sidebar.html.twig" %}
 
+{% block checkout_basketcontents_grandtotal %}
+    {{ parent() }}
+    {% if oView.getClassKey() == "user" and not oView.getLoginOption() and not oxcmp_user %}
+        <div class="list-group-item">
+            {% include_dynamic "@molliepayment/frontend/mollieexpress.html.twig" with {type: "mollie", page: "login", position: "Login", amount: oViewConf.mollieGetExpressBasketAmount()} %}
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block basket_btn_next_bottom %}
     {{ parent() }}
     {% if oView.getClassKey() == "basket" %}
-        {% include_dynamic "@molliepayment/frontend/mollieexpress.html.twig" with {type: "mollie", source: "basket", position: "BasketBottom", amount: oViewConf.mollieGetExpressBasketAmount()} %}
+        {% include_dynamic "@molliepayment/frontend/mollieexpress.html.twig" with {type: "mollie", page: "basket", position: "BasketBottom", amount: oViewConf.mollieGetExpressBasketAmount()} %}
     {% endif %}
 {% endblock %}

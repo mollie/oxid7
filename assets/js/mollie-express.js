@@ -1,5 +1,6 @@
 /**
- * Mollie express component (Apple Pay, Google Pay and PayPal buttons) on the basket and the product details page
+ * Mollie express component (Apple Pay, Google Pay and PayPal buttons) on the basket, mini basket, login and product
+ * details page
  *
  * Flow: createSession (shop) -> Mollie.Checkout(clientAccessToken) -> express component mounted into each container
  * -> submit event -> validateSubmit (shop) -> payment in the wallet -> Mollie redirects to the shop
@@ -76,6 +77,9 @@
         }
 
         var width = container.clientWidth;
+        if (width === 0) {
+            return; // hidden, i.e. the closed mini basket
+        }
         var scale = 1;
         if (width > STACKED_BUTTONS_MAX_WIDTH && width <= STACKED_BUTTONS_MAX_WIDTH * MAX_BUTTON_SCALE) {
             scale = width / STACKED_BUTTONS_MAX_WIDTH;
@@ -156,16 +160,16 @@
     /**
      * All containers of one page type (i.e. basket top and bottom) share one session and one checkout
      *
-     * @param {string} source basket|details
+     * @param {string} page basket|minibasket|login|details
      * @param {HTMLElement[]} containers
      * @constructor
      */
-    function ExpressGroup(source, containers) {
-        this.source = source;
+    function ExpressGroup(page, containers) {
+        this.page = page;
         this.containers = containers;
         this.shopUrl = containers[0].getAttribute('data-shop-url');
         this.stoken = containers[0].getAttribute('data-stoken') || ''; // createSession returns a new one if the session was started with it
-        this.form = source === 'details' ? containers[0].closest('form') : null;
+        this.form = page === 'details' ? containers[0].closest('form') : null;
         this.checkout = null;
         this.components = [];
         this.expressSessionId = null;
@@ -217,12 +221,17 @@
      * Normal action buttons of the page, disabled while an express checkout is running:
      * - details page: "Add to cart" (#toBasket)
      * - basket: the button to the next checkout step, found by the form with cl=user (APEX has no class on it)
+     * - login page: the buttons of the options "Purchase without registration" and "Open account" (forms with cl=user)
+     * - mini basket: none, it only has links
      *
      * @return {HTMLElement[]}
      */
     ExpressGroup.prototype.getNormalButtons = function () {
-        if (this.source === 'details') {
+        if (this.page === 'details') {
             return Array.prototype.slice.call(document.querySelectorAll('#toBasket'));
+        }
+        if (this.page === 'minibasket') {
+            return [];
         }
 
         var buttons = [];
@@ -324,7 +333,7 @@
         var params = new URLSearchParams(fnc === 'createSession' ? this.productParams : '');
         params.set('cl', 'mollieExpress');
         params.set('fnc', fnc);
-        params.set('source', this.source);
+        params.set('page', this.page);
         params.set('stoken', this.stoken);
         return params;
     };
@@ -380,6 +389,29 @@
                 console.warn('Mollie express buttons could not be initialized:', error);
                 self.hide();
             });
+    };
+
+    /**
+     * Mini basket: the session is created when the mini basket is opened the first time, not on every page view.
+     * The container itself is hidden until the buttons are mounted, so its parent element is observed.
+     */
+    ExpressGroup.prototype.startWhenVisible = function () {
+        var self = this;
+        if (typeof IntersectionObserver === 'undefined') {
+            this.start();
+            return;
+        }
+
+        var observer = new IntersectionObserver(function (entries) {
+            var isVisible = entries.some(function (entry) {
+                return entry.isIntersecting;
+            });
+            if (isVisible) {
+                observer.disconnect();
+                self.start();
+            }
+        });
+        observer.observe(this.containers[0].parentElement);
     };
 
     /**
@@ -592,27 +624,31 @@
      * Initializes all express containers of the page that are not initialized yet
      */
     window.mollieExpressInit = function () {
-        var containersBySource = {};
+        var containersByPage = {};
         var containers = document.querySelectorAll('[data-mollie-express]:not([data-mollie-initialized])');
         Array.prototype.forEach.call(containers, function (container) {
             container.setAttribute('data-mollie-initialized', '1');
-            var source = container.getAttribute('data-mollie-express');
-            if (!containersBySource[source]) {
-                containersBySource[source] = [];
+            var page = container.getAttribute('data-mollie-express');
+            if (!containersByPage[page]) {
+                containersByPage[page] = [];
             }
-            containersBySource[source].push(container);
+            containersByPage[page].push(container);
         });
 
-        Object.keys(containersBySource).forEach(function (source) {
-            containersBySource[source].forEach(function (container) {
+        Object.keys(containersByPage).forEach(function (page) {
+            containersByPage[page].forEach(function (container) {
                 var target = container.querySelector('.mollie-express-buttons');
                 groupCounter++;
                 target.id = target.id + '_' + groupCounter; // ids have to be unique after a widget reload
             });
-            var group = new ExpressGroup(source, containersBySource[source]);
+            var group = new ExpressGroup(page, containersByPage[page]);
             group.watchProductForm();
             group.watchFocus();
-            group.start();
+            if (containersByPage[page][0].hasAttribute('data-start-when-visible')) {
+                group.startWhenVisible();
+            } else {
+                group.start();
+            }
         });
     };
 

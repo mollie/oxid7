@@ -6,7 +6,7 @@
         {% hasrights { ident: "TOBASKET" } %}
             {% set oMollieExpressPrice = oDetailsProduct.getBasketPrice(1, null, oxcmp_basket) %}
             {% if oMollieExpressPrice %}
-                {% include_dynamic "@molliepayment/frontend/mollieexpress.html.twig" with {type: "mollie", source: "details", position: "Details", amount: oMollieExpressPrice.getBruttoPrice()} %}
+                {% include_dynamic "@molliepayment/frontend/mollieexpress.html.twig" with {type: "mollie", page: "details", position: "Details", amount: oMollieExpressPrice.getBruttoPrice()} %}
             {% endif %}
         {% endhasrights %}
     {% endif %}
