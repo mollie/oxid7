@@ -123,9 +123,15 @@
         </table>
     </fieldset>
     {% if oView.isTransactionUsable() is same as(false) %}
+        {% set sTransactionLoadError = oView.getTransactionLoadError() %}
         <fieldset class="refundNotice message">
             <strong>{{ translate({ ident: "MOLLIE_NOTICE" }) }}</strong>
-            {{ translate({ ident: "MOLLIE_TRANSACTION_NOT_USABLE" }) }}
+            {% if sTransactionLoadError %}
+                {{ translate({ ident: "MOLLIE_TRANSACTION_NOT_LOADABLE" }) }}<br>
+                {{ translate({ ident: "MOLLIE_ERROR_MESSAGE" }) }}: {{ sTransactionLoadError }}
+            {% else %}
+                {{ translate({ ident: "MOLLIE_TRANSACTION_NOT_USABLE" }) }}
+            {% endif %}
         </fieldset>
     {% else %}
         {% if oView.getErrorMessage() is not same as(false) %}
