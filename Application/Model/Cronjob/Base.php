@@ -296,7 +296,7 @@ class Base
         $blResult = false;
         try {
             $blResult = $this->handleCronjob();
-        } catch (\Exception $exc) {
+        } catch (\Throwable $exc) { // errors too, otherwise the following cronjobs would not run anymore
             $sError = $exc->getMessage();
         }
         $this->finishCronjob($blResult, $sError);
