@@ -1,0 +1,6 @@
+{% extends "widget/minibasket/minibasket.html.twig" %}
+
+{% block dd_layout_page_header_icon_menu_minibasket_functions %}
+    {{ parent() }}
+    {% include_dynamic "@molliepayment/frontend/mollieexpress.html.twig" with {type: "mollie", page: "minibasket", position: "MiniBasket", amount: oViewConf.mollieGetExpressBasketAmount()} %}
+{% endblock %}

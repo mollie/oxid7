@@ -1,10 +1,11 @@
-{% if oViewConf.mollieCanShowExpressButtons(_mollie_source, _mollie_amount) %}
+{% if oViewConf.mollieCanShowExpressButtons(_mollie_page, _mollie_amount) %}
     {{ script({ include: oViewConf.mollieGetModuleFileUrl('js/mollie-express.js'), dynamic: __oxid_include_dynamic }) }}
     {# style() does not work here: the buttons are included with include_dynamic after the styles of the page head were rendered #}
     <link rel="stylesheet" href="{{ oViewConf.mollieGetModuleFileUrl('css/mollie.css') }}">
 
-    <div class="mollie-express mollie-express-{{ _mollie_source }}"
-         data-mollie-express="{{ _mollie_source }}"
+    <div class="mollie-express mollie-express-{{ _mollie_page }}"
+         data-mollie-express="{{ _mollie_page }}"
+         {% if _mollie_page == "minibasket" %}data-start-when-visible="1"{% endif %}
          data-shop-url="{{ oViewConf.mollieGetShopUrl() }}"
          data-stoken="{{ oViewConf.getSessionChallengeToken() }}"
          data-error-message="{{ translate({ ident: "MOLLIE_ERROR_SOMETHING_WENT_WRONG" })|e('html_attr') }}"
