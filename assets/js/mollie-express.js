@@ -164,6 +164,48 @@
      * @param {HTMLElement[]} containers
      * @constructor
      */
+    /**
+     * Links (i.e. in the mini basket) can not be disabled, they get the class "disabled" of Bootstrap instead
+     * (no pointer events) and are removed from the tab order.
+     *
+     * @param {HTMLElement} button
+     */
+    function disableButton(button) {
+        if (button.tagName === 'A') {
+            if (button.classList.contains('disabled')) {
+                return;
+            }
+            button.classList.add('disabled');
+            button.setAttribute('aria-disabled', 'true');
+            button.setAttribute('tabindex', '-1');
+        } else {
+            if (button.disabled) {
+                return;
+            }
+            button.disabled = true;
+        }
+        button.setAttribute(DISABLED_ATTRIBUTE, '1');
+    }
+
+    /**
+     * Enables a button again that was disabled by disableButton.
+     *
+     * @param {HTMLElement} button
+     */
+    function enableButton(button) {
+        if (!button.hasAttribute(DISABLED_ATTRIBUTE)) {
+            return;
+        }
+        if (button.tagName === 'A') {
+            button.classList.remove('disabled');
+            button.removeAttribute('aria-disabled');
+            button.removeAttribute('tabindex');
+        } else {
+            button.disabled = false;
+        }
+        button.removeAttribute(DISABLED_ATTRIBUTE);
+    }
+
     function ExpressGroup(page, containers) {
         this.page = page;
         this.containers = containers;
@@ -199,22 +241,13 @@
             }, LOCK_CHECK_INTERVAL_MS);
         }
 
-        this.getNormalButtons().forEach(function (button) {
-            if (button.disabled === false) {
-                button.disabled = true;
-                button.setAttribute(DISABLED_ATTRIBUTE, '1');
-            }
-        });
+        this.getNormalButtons().forEach(disableButton);
     };
 
     ExpressGroup.prototype.unlock = function () {
         clearInterval(this.lockInterval);
         this.lockInterval = null;
-        var buttons = document.querySelectorAll('[' + DISABLED_ATTRIBUTE + ']');
-        Array.prototype.forEach.call(buttons, function (button) {
-            button.disabled = false;
-            button.removeAttribute(DISABLED_ATTRIBUTE);
-        });
+        this.getNormalButtons().forEach(enableButton);
     };
 
     /**
@@ -222,7 +255,8 @@
      * - details page: "Add to cart" (#toBasket)
      * - basket: the button to the next checkout step, found by the form with cl=user (APEX has no class on it)
      * - login page: the buttons of the options "Purchase without registration" and "Open account" (forms with cl=user)
-     * - mini basket: none, it only has links
+     *   and "Login" (also in the header)
+     * - mini basket: the links "Checkout" and "Display basket" in the sidebar
      *
      * @return {HTMLElement[]}
      */
@@ -231,7 +265,7 @@
             return Array.prototype.slice.call(document.querySelectorAll('#toBasket'));
         }
         if (this.page === 'minibasket') {
-            return [];
+            return Array.prototype.slice.call(this.containers[0].closest('.modal-body').querySelectorAll('a.btn'));
         }
 
         var buttons = [];
@@ -242,6 +276,12 @@
                 buttons.push(button);
             });
         });
+        if (this.page === 'login') {
+            var loginButtons = document.querySelectorAll('form[name="login"] [type="submit"]');
+            Array.prototype.forEach.call(loginButtons, function (button) {
+                buttons.push(button);
+            });
+        }
         return buttons;
     };
 
